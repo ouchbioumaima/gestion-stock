@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestion du stock</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="Style.css">
 </head>
 
 <body>
@@ -15,10 +15,34 @@
     <button onclick="actionModifier()">Modifier un produit</button>
     <button onclick="actionSupprimer()">Supprimer un produit</button>
     <button onclick="actionMouvement()">Mouvement de stock</button>
+
   </div>
 
   <p id="message"></p>
+<div class="stats">
+  <div class="stat">Produits : <b id="stat-nb">0</b></div>
+  <div class="stat">Valeur du stock : <b id="stat-valeur">0 DH</b></div>
+  <div class="stat">À réapprovisionner : <b id="stat-alertes">0</b></div>
+</div>
 
+<div class="alertes-zone">
+  <h2>À réapprovisionner</h2>
+  <ul id="liste-alertes"></ul>
+</div>
+
+<div class="toolbar">
+  <input type="text" id="recherche" placeholder="Rechercher par nom ou marque">
+  <select id="filtre-categorie">
+    <option value="">Toutes catégories</option>
+  </select>
+  <select id="tri">
+    <option value="">Trier par...</option>
+    <option value="prix-asc">Prix croissant</option>
+    <option value="prix-desc">Prix décroissant</option>
+    <option value="stock-asc">Stock croissant</option>
+    <option value="stock-desc">Stock décroissant</option>
+  </select>
+</div>
   <table>
     <thead>
       <tr>

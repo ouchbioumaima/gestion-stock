@@ -1,12 +1,11 @@
+// ===== PARTIE 2 : fonctions console (version l9dima) =====
+
 function afficherTous() {
   console.log("===== LISTE DES PRODUITS =====");
   produits.forEach(p => {
     console.log([p.id, p.nom, p.marque, p.categorie, p.prix + " DH", "Stock: " + p.quantite].join(" | "));
   });
 }
-//afficherTous();
-
-
 
 function rechercherProduit() {
   const mot = prompt("Nom ou marque :");
@@ -24,9 +23,6 @@ function rechercherProduit() {
     resultat.forEach(p => console.log(p.nom, "-", p.marque, "-", p.prix, "DH - stock:", p.quantite));
   }
 }
-//rechercherProduit();
-
-
 
 function filtrerParCategorie() {
   const categories = Array.from(new Set(produits.map(p => p.categorie)));
@@ -42,8 +38,6 @@ function filtrerParCategorie() {
   produits.filter(p => p.categorie === cat)
           .forEach(p => console.log(p.nom, "-", p.prix, "DH - stock:", p.quantite));
 }
-//filtrerParCategorie();
-
 
 function alertesStock() {
   const alertes = produits.filter(p => p.quantite < p.seuil);
@@ -56,8 +50,6 @@ function alertesStock() {
   });
   return alertes;
 }
-//alertesStock();
-
 
 function trierProduits() {
   const critere = prompt("Trier par : prix / quantite");
@@ -72,7 +64,7 @@ function trierProduits() {
       return;
   }
 
-  const copie = produits.slice(); // copie bach ma nbeddlu ch tableau l'asli
+  const copie = produits.slice();
   if (ordre === "croissant") {
     copie.sort((a, b) => a[cle] - b[cle]);
   } else if (ordre === "decroissant") {
@@ -83,7 +75,6 @@ function trierProduits() {
   }
   copie.forEach(p => console.log(p.nom, "-", p.prix, "DH - stock:", p.quantite));
 }
-//trierProduits()
 
 function statistiques() {
   console.log("===== STATISTIQUES =====");
@@ -106,6 +97,97 @@ function statistiques() {
   const aReappro = produits.filter(p => p.quantite < p.seuil);
   console.log("À réapprovisionner :", aReappro.map(p => p.nom).join(", "));
 }
-//statistiques();
 
 
+// ===== PARTIE 2 : version DOM (page web) =====
+
+function afficherStats() {
+  document.getElementById("stat-nb").textContent = produits.length;
+
+  const valeur = produits.reduce((s, p) => s + p.prix * p.quantite, 0);
+  document.getElementById("stat-valeur").textContent = valeur.toLocaleString("fr-FR") + " DH";
+
+  document.getElementById("stat-alertes").textContent =
+    produits.filter(p => p.quantite < p.seuil).length;
+}
+
+// Dessine le tableau à partir d'une liste de produits
+function afficherListe(liste) {
+  const corps = document.getElementById("liste-produits");
+  corps.innerHTML = "";
+
+  liste.forEach(p => {
+    const ligne = document.createElement("tr");
+    if (p.quantite < p.seuil) ligne.classList.add("alerte");
+
+    ligne.innerHTML = `
+      <td>${p.id}</td><td>${p.nom}</td><td>${p.marque}</td><td>${p.categorie}</td>
+      <td>${p.prix}</td><td>${p.quantite}</td><td>${p.seuil}</td>`;
+    corps.appendChild(ligne);
+  });
+}
+
+// Remplit le <select> avec les catégories (Set = sans doublons)
+function remplirCategories() {
+  const select = document.getElementById("filtre-categorie");
+  new Set(produits.map(p => p.categorie)).forEach(cat => {
+    const option = document.createElement("option");
+    option.value = cat;
+    option.textContent = cat;
+    select.appendChild(option);
+  });
+}
+
+// Zone "À réapprovisionner"
+function afficherAlertes() {
+  const ul = document.getElementById("liste-alertes");
+  ul.innerHTML = "";
+
+  const alertes = produits.filter(p => p.quantite < p.seuil);
+
+  if (alertes.length === 0) {
+    ul.innerHTML = "<li>Aucune alerte, stock OK</li>";
+    return;
+  }
+
+  alertes.forEach(p => {
+    const li = document.createElement("li");
+    li.textContent = p.nom + " : stock " + p.quantite + " (seuil " + p.seuil + ")" +
+      (p.quantite === 0 ? " - RUPTURE" : "");
+    ul.appendChild(li);
+  });
+}
+
+// Applique filtre + recherche + tri, puis redessine tout
+function rafraichir() {
+  let liste = produits.slice();
+
+  const cat = document.getElementById("filtre-categorie").value;
+  if (cat !== "") liste = liste.filter(p => p.categorie === cat);
+
+  const mot = document.getElementById("recherche").value.trim().toLowerCase();
+  if (mot !== "") {
+    liste = liste.filter(p =>
+      p.nom.toLowerCase().includes(mot) || p.marque.toLowerCase().includes(mot));
+  }
+
+  switch (document.getElementById("tri").value) {
+    case "prix-asc":   liste.sort((a, b) => a.prix - b.prix); break;
+    case "prix-desc":  liste.sort((a, b) => b.prix - a.prix); break;
+    case "stock-asc":  liste.sort((a, b) => a.quantite - b.quantite); break;
+    case "stock-desc": liste.sort((a, b) => b.quantite - a.quantite); break;
+  }
+
+  afficherListe(liste);
+  afficherStats();
+  afficherAlertes();
+}
+
+// Événements
+document.getElementById("recherche").addEventListener("input", rafraichir);
+document.getElementById("filtre-categorie").addEventListener("change", rafraichir);
+document.getElementById("tri").addEventListener("change", rafraichir);
+
+// Démarrage
+remplirCategories();
+rafraichir();
