@@ -1,9 +1,44 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>Gestion de stock</title></head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion du stock</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
 <body>
+  <h1>Gestion du stock – Magasin d’électronique</h1>
+
+  <div class="boutons">
+    <button onclick="actionAjouter()">Ajouter un produit</button>
+    <button onclick="actionModifier()">Modifier un produit</button>
+    <button onclick="actionSupprimer()">Supprimer un produit</button>
+    <button onclick="actionMouvement()">Mouvement de stock</button>
+  </div>
+
+  <p id="message"></p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Marque</th>
+        <th>Catégorie</th>
+        <th>Prix (DH)</th>
+        <th>Quantité</th>
+        <th>Seuil</th>
+      </tr>
+    </thead>
+
+    <tbody id="liste-produits"></tbody>
+  </table>
+
+  <!-- Charger les fichiers dans cet ordre -->
   <script src="data.js"></script>
   <script src="partie2.js"></script>
   <script src="partie1.js"></script>
+  <script src="interface.js"></script>
 </body>
 </html>
