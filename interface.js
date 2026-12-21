@@ -50,4 +50,6 @@ function actionMouvement() {
 }
 
 // Affiche les produits dès l'ouverture de la page.
-afficherTableau();
+function afficherTableau() {
+  rafraichir();
+}

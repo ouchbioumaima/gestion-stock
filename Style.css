@@ -58,3 +58,15 @@ th {
   min-height: 24px;
   margin: 10px 0;
 }
+.alertes-zone {
+  background: #fdecec;
+  border: 1px solid #f5c2c7;
+  color: #b00020;
+  padding: 10px 16px;
+  border-radius: 6px;
+  margin: 15px 0;
+}
+
+.toolbar input { width: 280px; padding: 8px; }
+.toolbar select { padding: 8px; }
+.toolbar { margin: 15px 0; display: flex; gap: 10px; }
