@@ -286,70 +286,27 @@ formulaireStock.addEventListener("submit", function(event) {
 
 function actualiserDOMPartie1() {
 
-  const liste = document.getElementById("liste-produits");
-
-  liste.replaceChildren();
+  // Liste déroulante du mouvement de stock
+  const choixActuel = selectionStock.value;
   selectionStock.replaceChildren();
 
-  // Option par défaut du mouvement de stock
   const optionVide = document.createElement("option");
   optionVide.value = "";
   optionVide.textContent = "Choisir un produit";
-
   selectionStock.appendChild(optionVide);
 
-  // Afficher chaque produit
   produits.forEach(function(produit) {
-
-    const ligne = document.createElement("tr");
-
-    const valeurs = [
-      produit.id,
-      produit.nom,
-      produit.marque,
-      produit.categorie,
-      produit.prix,
-      produit.quantite,
-      produit.seuil
-    ];
-
-    valeurs.forEach(function(valeur) {
-      const cellule = document.createElement("td");
-      cellule.textContent = valeur;
-      ligne.appendChild(cellule);
-    });
-
-    // Cellule des actions
-    const actions = document.createElement("td");
-
-    // Bouton Modifier
-    const boutonModifier = document.createElement("button");
-    boutonModifier.textContent = "Modifier";
-
-    boutonModifier.addEventListener("click", function() {
-      modifierProduit(produit.id);
-    });
-
-    // Bouton Supprimer
-    const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "Supprimer";
-
-    boutonSupprimer.addEventListener("click", function() {
-      supprimerProduit(produit.id);
-    });
-
-    actions.append(boutonModifier, boutonSupprimer);
-    ligne.appendChild(actions);
-
-    liste.appendChild(ligne);
-
-    // Ajouter le produit dans la liste du stock
     const option = document.createElement("option");
     option.value = produit.id;
     option.textContent = produit.nom;
-
     selectionStock.appendChild(option);
   });
+
+  selectionStock.value = choixActuel;
+
+  // Le tableau, les statistiques, les alertes et les filtres
+  // sont redessinés par la Partie 2
+  rafraichir();
 }
 
 // Premier affichage des produits

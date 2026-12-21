@@ -1,152 +1,109 @@
-// ===== PARTIE 2 : fonctions console (version l9dima) =====
+// ==========================================
+// PARTIE 2 : affichage, recherche, filtre,
+// tri, alertes et statistiques (DOM)
+// ==========================================
 
-function afficherTous() {
-  console.log("===== LISTE DES PRODUITS =====");
-  produits.forEach(p => {
-    console.log([p.id, p.nom, p.marque, p.categorie, p.prix + " DH", "Stock: " + p.quantite].join(" | "));
-  });
-}
-
-function rechercherProduit() {
-  const mot = prompt("Nom ou marque :");
-  if (mot === null || mot.trim() === "") {
-    console.log("Recherche vide");
-    return;
-  }
-  const m = mot.trim().toLowerCase();
-  const resultat = produits.filter(p =>
-    p.nom.toLowerCase().includes(m) || p.marque.toLowerCase().includes(m)
-  );
-  if (resultat.length === 0) {
-    console.log("Aucun produit trouvé");
-  } else {
-    resultat.forEach(p => console.log(p.nom, "-", p.marque, "-", p.prix, "DH - stock:", p.quantite));
-  }
-}
-
-function filtrerParCategorie() {
-  const categories = Array.from(new Set(produits.map(p => p.categorie)));
-  const liste = categories.map((c, i) => (i + 1) + " - " + c).join("\n");
-  const choix = Number(prompt("Choisis une catégorie :\n" + liste));
-
-  if (isNaN(choix) || choix < 1 || choix > categories.length) {
-    console.log("Choix invalide");
-    return;
-  }
-  const cat = categories[choix - 1];
-  console.log("=== " + cat + " ===");
-  produits.filter(p => p.categorie === cat)
-          .forEach(p => console.log(p.nom, "-", p.prix, "DH - stock:", p.quantite));
-}
-
-function alertesStock() {
-  const alertes = produits.filter(p => p.quantite < p.seuil);
-  if (alertes.length === 0) {
-    console.log("Aucune alerte, stock OK");
-    return alertes;
-  }
-  alertes.forEach(p => {
-    console.log("ALERTE ROUGE : " + p.nom + " (stock " + p.quantite + " < seuil " + p.seuil + ")");
-  });
-  return alertes;
-}
-
-function trierProduits() {
-  const critere = prompt("Trier par : prix / quantite");
-  const ordre = prompt("Ordre : croissant / decroissant");
-
-  let cle;
-  switch (critere) {
-    case "prix":     cle = "prix"; break;
-    case "quantite": cle = "quantite"; break;
-    default:
-      console.log("Critère invalide");
-      return;
-  }
-
-  const copie = produits.slice();
-  if (ordre === "croissant") {
-    copie.sort((a, b) => a[cle] - b[cle]);
-  } else if (ordre === "decroissant") {
-    copie.sort((a, b) => b[cle] - a[cle]);
-  } else {
-    console.log("Ordre invalide");
-    return;
-  }
-  copie.forEach(p => console.log(p.nom, "-", p.prix, "DH - stock:", p.quantite));
-}
-
-function statistiques() {
-  console.log("===== STATISTIQUES =====");
-  console.log("Nombre de produits :", produits.length);
-
-  const valeur = produits.reduce((s, p) => s + p.prix * p.quantite, 0);
-  console.log("Valeur totale du stock :", valeur, "DH");
-
-  const parCategorie = new Map();
-  produits.forEach(p => {
-    parCategorie.set(p.categorie, (parCategorie.get(p.categorie) || 0) + 1);
-  });
-  for (const [cat, nb] of parCategorie) {
-    console.log(cat, ":", nb, "produit(s)");
-  }
-
-  const categories = new Set(produits.map(p => p.categorie));
-  console.log("Catégories :", Array.from(categories).join(", "));
-
-  const aReappro = produits.filter(p => p.quantite < p.seuil);
-  console.log("À réapprovisionner :", aReappro.map(p => p.nom).join(", "));
-}
-
-
-// ===== PARTIE 2 : version DOM (page web) =====
-
+// Statistiques : nombre, valeur du stock, alertes, produits par catégorie
 function afficherStats() {
   document.getElementById("stat-nb").textContent = produits.length;
 
   const valeur = produits.reduce((s, p) => s + p.prix * p.quantite, 0);
-  document.getElementById("stat-valeur").textContent = valeur.toLocaleString("fr-FR") + " DH";
+  document.getElementById("stat-valeur").textContent =
+    valeur.toLocaleString("fr-FR") + " DH";
 
   document.getElementById("stat-alertes").textContent =
     produits.filter(p => p.quantite < p.seuil).length;
+
+  // Map : catégorie -> nombre de produits
+  const parCategorie = new Map();
+  produits.forEach(p => {
+    parCategorie.set(p.categorie, (parCategorie.get(p.categorie) || 0) + 1);
+  });
+
+  const zone = document.getElementById("stats-categories");
+  zone.replaceChildren();
+  for (const [cat, nb] of parCategorie) {
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = cat + " : " + nb;
+    zone.appendChild(badge);
+  }
 }
 
-// Dessine le tableau à partir d'une liste de produits
+// Dessine le tableau (avec les boutons Modifier / Supprimer)
 function afficherListe(liste) {
   const corps = document.getElementById("liste-produits");
-  corps.innerHTML = "";
+  corps.replaceChildren();
+
+  if (liste.length === 0) {
+    const ligne = document.createElement("tr");
+    const cellule = document.createElement("td");
+    cellule.colSpan = 8;
+    cellule.textContent = "Aucun produit trouvé.";
+    ligne.appendChild(cellule);
+    corps.appendChild(ligne);
+    return;
+  }
 
   liste.forEach(p => {
     const ligne = document.createElement("tr");
     if (p.quantite < p.seuil) ligne.classList.add("alerte");
 
-    ligne.innerHTML = `
-      <td>${p.id}</td><td>${p.nom}</td><td>${p.marque}</td><td>${p.categorie}</td>
-      <td>${p.prix}</td><td>${p.quantite}</td><td>${p.seuil}</td>`;
+    [p.id, p.nom, p.marque, p.categorie, p.prix, p.quantite, p.seuil].forEach(valeur => {
+      const cellule = document.createElement("td");
+      cellule.textContent = valeur;
+      ligne.appendChild(cellule);
+    });
+
+    const actions = document.createElement("td");
+
+    const btnModifier = document.createElement("button");
+    btnModifier.textContent = "Modifier";
+    btnModifier.addEventListener("click", () => modifierProduit(p.id));
+
+    const btnSupprimer = document.createElement("button");
+    btnSupprimer.textContent = "Supprimer";
+    btnSupprimer.addEventListener("click", () => supprimerProduit(p.id));
+
+    actions.append(btnModifier, btnSupprimer);
+    ligne.appendChild(actions);
     corps.appendChild(ligne);
   });
 }
 
-// Remplit le <select> avec les catégories (Set = sans doublons)
+// Remplit la liste des catégories (Set = sans doublons)
+// et garde le choix actuel de l'utilisateur
 function remplirCategories() {
   const select = document.getElementById("filtre-categorie");
+  const choix = select.value;
+
+  select.replaceChildren();
+  const toutes = document.createElement("option");
+  toutes.value = "";
+  toutes.textContent = "Toutes catégories";
+  select.appendChild(toutes);
+
   new Set(produits.map(p => p.categorie)).forEach(cat => {
     const option = document.createElement("option");
     option.value = cat;
     option.textContent = cat;
     select.appendChild(option);
   });
+
+  select.value = choix;
 }
 
 // Zone "À réapprovisionner"
 function afficherAlertes() {
   const ul = document.getElementById("liste-alertes");
-  ul.innerHTML = "";
+  ul.replaceChildren();
 
   const alertes = produits.filter(p => p.quantite < p.seuil);
 
   if (alertes.length === 0) {
-    ul.innerHTML = "<li>Aucune alerte, stock OK</li>";
+    const li = document.createElement("li");
+    li.textContent = "Aucune alerte, stock OK";
+    ul.appendChild(li);
     return;
   }
 
@@ -158,8 +115,10 @@ function afficherAlertes() {
   });
 }
 
-// Applique filtre + recherche + tri, puis redessine tout
+// Applique filtre + recherche + tri, puis redessine toute la page
 function rafraichir() {
+  remplirCategories();
+
   let liste = produits.slice();
 
   const cat = document.getElementById("filtre-categorie").value;
@@ -188,6 +147,20 @@ document.getElementById("recherche").addEventListener("input", rafraichir);
 document.getElementById("filtre-categorie").addEventListener("change", rafraichir);
 document.getElementById("tri").addEventListener("change", rafraichir);
 
+// Mode clair / sombre
+const btnTheme = document.getElementById("theme-toggle");
+
+function appliquerTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  btnTheme.textContent = theme === "light" ? "🌙" : "☀️";
+  localStorage.setItem("theme", theme);
+}
+
+btnTheme.addEventListener("click", () => {
+  const actuel = document.documentElement.getAttribute("data-theme");
+  appliquerTheme(actuel === "light" ? "dark" : "light");
+});
+
 // Démarrage
-remplirCategories();
+appliquerTheme(localStorage.getItem("theme") || "dark");
 rafraichir();
