@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,42 +9,147 @@
 </head>
 
 <body>
+
+  <!-- Titre principal -->
   <h1>Gestion du stock – Magasin d’électronique</h1>
 
+  <!-- Boutons de la partie 1 -->
   <div class="boutons">
-    <button onclick="actionAjouter()">Ajouter un produit</button>
-    <button onclick="actionModifier()">Modifier un produit</button>
-    <button onclick="actionSupprimer()">Supprimer un produit</button>
-    <button onclick="actionMouvement()">Mouvement de stock</button>
+    <button type="button" onclick="actionAjouter()">
+      Ajouter un produit
+    </button>
+
+    <button type="button" onclick="actionModifier()">
+      Modifier un produit
+    </button>
+
+    <button type="button" onclick="actionSupprimer()">
+      Supprimer un produit
+    </button>
+
+    <button type="button" onclick="actionMouvement()">
+      Mouvement de stock
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <p id="message" aria-live="polite"></p>
+
+  <!-- Statistiques -->
+  <div class="stats">
+    <div class="stat">
+      Produits : <b id="stat-nb">0</b>
+    </div>
+
+    <div class="stat">
+      Valeur du stock : <b id="stat-valeur">0 DH</b>
+    </div>
+
+    <div class="stat">
+      À réapprovisionner : <b id="stat-alertes">0</b>
+    </div>
+  </div>
+
+  <!-- Alertes de stock -->
+  <div class="alertes-zone">
+    <h2>À réapprovisionner</h2>
+    <ul id="liste-alertes"></ul>
+  </div>
+
+  <!-- Formulaire ajouter / modifier -->
+  <h2>Gestion des produits</h2>
+
+  <form id="formProduit">
+
+    <h3>Ajouter / Modifier un produit</h3>
+
+    <label for="nom">Nom du produit</label>
+    <input type="text" id="nom"
+           placeholder="Exemple : iPhone 15" required>
+
+    <label for="marque">Marque</label>
+    <input type="text" id="marque"
+           placeholder="Exemple : Apple" required>
+
+    <label for="categorie">Catégorie</label>
+    <input type="text" id="categorie"
+           placeholder="Exemple : Smartphones" required>
+
+    <label for="prix">Prix en DH</label>
+    <input type="number" id="prix"
+           min="0.01" step="0.01"
+           placeholder="Prix en DH" required>
+
+    <label for="quantite">Quantité en stock</label>
+    <input type="number" id="quantite"
+           min="0" step="1"
+           placeholder="Quantité" required>
+
+    <label for="seuil">Seuil d’alerte</label>
+    <input type="number" id="seuil"
+           min="0" step="1"
+           placeholder="Seuil d’alerte" required>
+
+    <button type="submit">Enregistrer</button>
+
+    <button type="button" id="annuler">
+      Annuler
+    </button>
+
+  </form>
+
+  <!-- Mouvement de stock -->
+  <h2>Mouvement de stock</h2>
+
+  <form id="formStock">
+
+    <label for="produitStock">Produit</label>
+    <select id="produitStock" required>
+      <option value="">Choisir un produit</option>
+    </select>
+
+    <label for="typeStock">Type de mouvement</label>
+    <select id="typeStock">
+      <option value="entree">Entrée</option>
+      <option value="sortie">Sortie</option>
+    </select>
+
+    <label for="qteStock">Quantité du mouvement</label>
+    <input type="number" id="qteStock"
+           min="1" step="1"
+           placeholder="Quantité" required>
+
+    <button type="submit">Valider</button>
+
+  </form>
+
+  <!-- Recherche, catégorie et tri -->
+  <h2>Recherche et tri</h2>
+
+  <div class="toolbar">
+
+    <input type="text" id="recherche"
+           placeholder="Rechercher par nom ou marque">
+
+    <select id="filtre-categorie">
+      <option value="">Toutes catégories</option>
+    </select>
+
+    <select id="tri">
+      <option value="">Trier par...</option>
+      <option value="prix-asc">Prix croissant</option>
+      <option value="prix-desc">Prix décroissant</option>
+      <option value="stock-asc">Stock croissant</option>
+      <option value="stock-desc">Stock décroissant</option>
+    </select>
 
   </div>
 
-  <p id="message"></p>
-<div class="stats">
-  <div class="stat">Produits : <b id="stat-nb">0</b></div>
-  <div class="stat">Valeur du stock : <b id="stat-valeur">0 DH</b></div>
-  <div class="stat">À réapprovisionner : <b id="stat-alertes">0</b></div>
-</div>
+  <!-- Tableau des produits -->
+  <h2>Liste des produits</h2>
 
-<div class="alertes-zone">
-  <h2>À réapprovisionner</h2>
-  <ul id="liste-alertes"></ul>
-</div>
-
-<div class="toolbar">
-  <input type="text" id="recherche" placeholder="Rechercher par nom ou marque">
-  <select id="filtre-categorie">
-    <option value="">Toutes catégories</option>
-  </select>
-  <select id="tri">
-    <option value="">Trier par...</option>
-    <option value="prix-asc">Prix croissant</option>
-    <option value="prix-desc">Prix décroissant</option>
-    <option value="stock-asc">Stock croissant</option>
-    <option value="stock-desc">Stock décroissant</option>
-  </select>
-</div>
   <table>
+
     <thead>
       <tr>
         <th>ID</th>
@@ -53,16 +159,20 @@
         <th>Prix (DH)</th>
         <th>Quantité</th>
         <th>Seuil</th>
+        <th>Actions</th>
       </tr>
     </thead>
 
     <tbody id="liste-produits"></tbody>
+
   </table>
 
-  <!-- Charger les fichiers dans cet ordre -->
+  <!-- Fichiers JavaScript -->
   <script src="data.js"></script>
   <script src="partie2.js"></script>
   <script src="partie1.js"></script>
   <script src="interface.js"></script>
+
 </body>
+
 </html>
